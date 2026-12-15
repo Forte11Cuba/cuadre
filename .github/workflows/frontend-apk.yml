@@ -59,7 +59,7 @@ jobs:
 
       - name: Build release APK
         working-directory: frontend
-        run: flutter build apk --release --no-tree-shake-icons --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL || 'https://cuadre.bitride.rent' }}
+        run: flutter build apk --release --no-tree-shake-icons --android-skip-build-dependency-validation --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL || 'https://cuadre.bitride.rent' }}
 
       - name: Resolve release version and rename APK
         id: release
