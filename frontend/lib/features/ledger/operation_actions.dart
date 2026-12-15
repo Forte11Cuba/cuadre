@@ -928,7 +928,7 @@ class _SettleDepositDialogState extends State<_SettleDepositDialog> {
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
-                  initialValue: _refundAccountCode,
+                  value: _refundAccountCode,
                   decoration: const InputDecoration(
                     labelText: 'Caja de devolución',
                   ),

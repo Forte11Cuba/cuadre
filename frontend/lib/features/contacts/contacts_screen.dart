@@ -1494,7 +1494,7 @@ class _RecipientFormDialogState extends ConsumerState<_RecipientFormDialog> {
                 const SizedBox(height: 12),
                 if (zoneNames.isNotEmpty)
                   DropdownButtonFormField<String?>(
-                    initialValue: _municipality,
+                    value: _municipality,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Municipio',

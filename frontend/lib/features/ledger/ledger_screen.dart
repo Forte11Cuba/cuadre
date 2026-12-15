@@ -682,7 +682,7 @@ class _LedgerFiltersContentState extends State<_LedgerFiltersContent> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<String?>(
-                      initialValue: _accountCode,
+                      value: _accountCode,
                       isExpanded: true,
                       decoration: const InputDecoration(labelText: 'Caja'),
                       items: [
@@ -707,7 +707,7 @@ class _LedgerFiltersContentState extends State<_LedgerFiltersContent> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<String?>(
-                      initialValue: _businessUnit,
+                      value: _businessUnit,
                       isExpanded: true,
                       decoration: const InputDecoration(labelText: 'Negocio'),
                       items: [

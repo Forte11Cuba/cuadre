@@ -1770,7 +1770,7 @@ class _OperationFormDialogState extends ConsumerState<OperationFormDialog> {
               ? _selectedZone!.id
               : null;
           return DropdownButtonFormField<String?>(
-            initialValue: currentZoneId,
+            value: currentZoneId,
             isExpanded: true,
             decoration: const InputDecoration(
               hintText: 'Selecciona un municipio',
