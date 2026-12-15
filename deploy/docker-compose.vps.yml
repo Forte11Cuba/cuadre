@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cuadre-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - cuadre_pgdata:/var/lib/postgresql/data
+    networks:
+      - cuadre_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ghcr.io/forte11cuba/contabilidad-backend:1.0.0
+    container_name: cuadre-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    volumes:
+      - cuadre_uploads:/data/uploads
+      - ./secrets:/secrets:ro
+    networks:
+      - cuadre_internal
+      - caddy_net
+
+  web:
+    image: ghcr.io/forte11cuba/contabilidad-web:1.0.0
+    container_name: cuadre-web
+    restart: unless-stopped
+    networks:
+      - caddy_net
+
+networks:
+  cuadre_internal:
+    internal: true
+  caddy_net:
+    external: true
+    name: tasak_default
+
+volumes:
+  cuadre_pgdata:
+  cuadre_uploads:

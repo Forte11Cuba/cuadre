@@ -1,0 +1,29 @@
+
+cuadre.bitride.rent {
+	@sse path /api/events/stream
+	@api path /api/* /health
+
+	handle @sse {
+		reverse_proxy cuadre-backend:8080 {
+			flush_interval -1
+			header_up X-Real-IP {remote_host}
+			transport http {
+				read_timeout 0
+			}
+		}
+	}
+
+	handle @api {
+		encode zstd gzip
+		reverse_proxy cuadre-backend:8080 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy cuadre-web:80 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}
