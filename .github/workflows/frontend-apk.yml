@@ -43,9 +43,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p frontend/android/app
-          printf '%s' "${GOOGLE_SERVICES_JSON_B64}" | base64 -d > frontend/android/app/google-services.json
-          printf '%s' "${ANDROID_KEYSTORE_B64}" | base64 -d > frontend/android/app/upload-keystore.jks
-          printf '%s' "${ANDROID_KEY_PROPERTIES_B64}" | base64 -d > frontend/android/key.properties
+          if [[ -n "${GOOGLE_SERVICES_JSON_B64}" ]]; then
+            printf '%s' "${GOOGLE_SERVICES_JSON_B64}" | base64 -d > frontend/android/app/google-services.json
+          fi
+          if [[ -n "${ANDROID_KEYSTORE_B64}" ]]; then
+            printf '%s' "${ANDROID_KEYSTORE_B64}" | base64 -d > frontend/android/app/upload-keystore.jks
+          fi
+          if [[ -n "${ANDROID_KEY_PROPERTIES_B64}" ]]; then
+            printf '%s' "${ANDROID_KEY_PROPERTIES_B64}" | base64 -d > frontend/android/key.properties
+          fi
 
       - name: Install dependencies
         working-directory: frontend
@@ -53,7 +59,7 @@ jobs:
 
       - name: Build release APK
         working-directory: frontend
-        run: flutter build apk --release --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL }}
+        run: flutter build apk --release --no-tree-shake-icons --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL || 'https://cuadre.bitride.rent' }}
 
       - name: Resolve release version and rename APK
         id: release
@@ -67,7 +73,7 @@ jobs:
           else
             VERSION="v0.0.0-${GITHUB_SHA::7}"
           fi
-          APK_OUT="frontend/build/app/outputs/flutter-apk/contabilidad-${VERSION}.apk"
+          APK_OUT="frontend/build/app/outputs/flutter-apk/cuadre-${VERSION}.apk"
           cp frontend/build/app/outputs/flutter-apk/app-release.apk "${APK_OUT}"
           echo "tag=${VERSION}" >> "${GITHUB_OUTPUT}"
           echo "apk_path=${APK_OUT}" >> "${GITHUB_OUTPUT}"
@@ -76,7 +82,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release.outputs.tag }}
-          name: "Contabilidad ${{ steps.release.outputs.tag }}"
+          name: "Cuadre ${{ steps.release.outputs.tag }}"
           draft: false
           prerelease: false
           files: |

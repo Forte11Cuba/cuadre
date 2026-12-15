@@ -36,7 +36,7 @@ jobs:
 
       - name: Build Flutter Web release
         working-directory: frontend
-        run: flutter build web --release --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL }}
+        run: flutter build web --release --no-tree-shake-icons --pwa-strategy=none --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL || 'https://cuadre.bitride.rent' }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -66,6 +66,6 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            API_BASE_URL=${{ secrets.API_BASE_URL }}
+            API_BASE_URL=${{ secrets.API_BASE_URL || 'https://cuadre.bitride.rent' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

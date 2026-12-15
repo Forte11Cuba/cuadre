@@ -1,5 +1,6 @@
-{$API_DOMAIN} {
+{$APP_DOMAIN} {
 	@sse path /api/events/stream
+	@api path /api/* /health
 
 	handle @sse {
 		reverse_proxy backend:8080 {
@@ -11,17 +12,17 @@
 		}
 	}
 
-	handle {
+	handle @api {
 		encode zstd gzip
 		reverse_proxy backend:8080 {
 			header_up X-Real-IP {remote_host}
 		}
 	}
-}
 
-{$WEB_DOMAIN} {
-	encode zstd gzip
-	reverse_proxy frontend-web:80 {
-		header_up X-Real-IP {remote_host}
+	handle {
+		encode zstd gzip
+		reverse_proxy frontend-web:80 {
+			header_up X-Real-IP {remote_host}
+		}
 	}
 }
