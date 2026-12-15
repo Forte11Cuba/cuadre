@@ -31,6 +31,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.29.3'
           channel: stable
           cache: true
 
@@ -55,11 +56,11 @@ jobs:
 
       - name: Install dependencies
         working-directory: frontend
-        run: flutter pub get
+        run: rm -f pubspec.lock && flutter pub get
 
       - name: Build release APK
         working-directory: frontend
-        run: flutter build apk --release --no-tree-shake-icons --android-skip-build-dependency-validation --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL || 'https://cuadre.bitride.rent' }}
+        run: flutter build apk --release --no-tree-shake-icons --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL || 'https://cuadre.bitride.rent' }}
 
       - name: Resolve release version and rename APK
         id: release
