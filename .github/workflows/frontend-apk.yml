@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+      - 'apk-v*'
   workflow_dispatch:
     inputs:
       version:

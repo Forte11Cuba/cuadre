@@ -5,7 +5,7 @@ on:
     branches:
       - main
     tags:
-      - 'v*'
+      - 'backend-v*'
     paths:
       - 'backend/**'
   workflow_dispatch:
@@ -83,8 +83,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/contabilidad-backend
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=match,pattern=backend-v(.*)
             type=raw,value=latest
             type=sha,prefix=
 
