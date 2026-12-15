@@ -1,0 +1,83 @@
+name: Frontend Android APK Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag for the release (e.g. v1.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Signed APK & Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Decode Firebase and Android signing secrets
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEY_PROPERTIES_B64: ${{ secrets.ANDROID_KEY_PROPERTIES_B64 }}
+        run: |
+          set -euo pipefail
+          mkdir -p frontend/android/app
+          printf '%s' "${GOOGLE_SERVICES_JSON_B64}" | base64 -d > frontend/android/app/google-services.json
+          printf '%s' "${ANDROID_KEYSTORE_B64}" | base64 -d > frontend/android/app/upload-keystore.jks
+          printf '%s' "${ANDROID_KEY_PROPERTIES_B64}" | base64 -d > frontend/android/key.properties
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: frontend
+        run: flutter build apk --release --dart-define=API_BASE_URL=${{ secrets.API_BASE_URL }}
+
+      - name: Resolve release version and rename APK
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME}"
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="v0.0.0-${GITHUB_SHA::7}"
+          fi
+          APK_OUT="frontend/build/app/outputs/flutter-apk/contabilidad-${VERSION}.apk"
+          cp frontend/build/app/outputs/flutter-apk/app-release.apk "${APK_OUT}"
+          echo "tag=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "apk_path=${APK_OUT}" >> "${GITHUB_OUTPUT}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release.outputs.tag }}
+          name: "Contabilidad ${{ steps.release.outputs.tag }}"
+          draft: false
+          prerelease: false
+          files: |
+            ${{ steps.release.outputs.apk_path }}

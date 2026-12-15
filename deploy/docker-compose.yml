@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: contabilidad-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-contabilidad}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-contabilidad}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-contabilidad} -d ${POSTGRES_DB:-contabilidad}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  backend:
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER must be set in .env}/contabilidad-backend:latest
+    container_name: contabilidad-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    volumes:
+      - uploads_data:/data/uploads
+      - ./secrets:/secrets:ro
+    networks:
+      - internal
+      - app
+
+  frontend-web:
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER must be set in .env}/contabilidad-web:latest
+    container_name: contabilidad-web
+    restart: unless-stopped
+    networks:
+      - app
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: contabilidad-caddy
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend-web
+    env_file:
+      - .env
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - app
+
+networks:
+  internal:
+    internal: true
+  app:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  uploads_data:
+  caddy_data:
+  caddy_config:

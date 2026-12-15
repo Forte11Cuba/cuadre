@@ -1,0 +1,12 @@
+{
+  "name": "Cuadre",
+  "short_name": "Cuadre",
+  "lang": "es",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0B0F17",
+  "theme_color": "#0B0F17",
+  "description": "Sistema de cuadre de cajas y operaciones.",
+  "orientation": "any",
+  "prefer_related_applications": false
+}
